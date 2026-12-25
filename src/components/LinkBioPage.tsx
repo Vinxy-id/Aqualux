@@ -19,7 +19,6 @@ import { isSafeExternalUrl } from '../utils/urlSafety';
 
 interface LinkBioPageProps {
   onBackToLanding: () => void;
-  onOpenAdmin: () => void;
 }
 
 export const LinkBioPage: React.FC<LinkBioPageProps> = ({ onBackToLanding }) => {

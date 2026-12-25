@@ -2,11 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { PhoneIcon } from '@heroicons/react/24/solid';
 import { useAqualuxData } from '../context/AqualuxDataContext';
 
-interface NavbarProps {
-  onOpenAdmin?: () => void;
-}
-
-export const Navbar: React.FC<NavbarProps> = ({ onOpenAdmin }) => {
+export const Navbar: React.FC = () => {
   const { openWaModal } = useAqualuxData();
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -95,18 +91,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAdmin }) => {
           <a href="#faq" onClick={() => setMobileMenuOpen(false)} className="block py-2">FAQ</a>
           <a href="#links" onClick={() => setMobileMenuOpen(false)} className="block py-2 text-blue-700">● Link in Bio (/links)</a>
 
-          {onOpenAdmin && (
-            <button
-              type="button"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onOpenAdmin();
-              }}
-              className="w-full text-left py-2 text-blue-700 font-extrabold block border-t border-slate-100 pt-3"
-            >
-              ⚙️ Portal Admin Aqualux (/admin)
-            </button>
-          )}
           
           <button
             type="button"

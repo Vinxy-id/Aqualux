@@ -25,7 +25,7 @@ Audit keamanan menemukan bahwa halaman admin Aqualux saat ini **tidak aman** kar
    localStorage.setItem('aqualux_admin_session_v1', 'true')
    ```
 2. **Semua data admin** (harga, lokasi, kontak, linktree) tersimpan di localStorage — bisa diubah langsung dari DevTools tanpa lewat UI.
-3. **Password default hardcoded** `aqualux123` ada di source repo publik.
+3. **Password default hardcoded** ada di source repo publik.
 
 ### 1.2 Keputusan Solusi
 - **Pindah ke Netlify** (serverless functions + Netlify Blobs) untuk:
@@ -55,7 +55,7 @@ Server Function (Node/TS, Netlify Functions)
 ### 2.1 Kenapa HttpOnly Cookie?
 - Menutup bypass #1: tak bisa set flag sesi dari console.
 - Menutup bypass #2: `PUT /api/data` ditolak server jika cookie invalid.
-- Hardcoded `aqualux123` dihapus total dari source — password hanya ada di env var server.
+- Password hardcoded dihapus total dari source — password hanya ada di env var server.
 
 ---
 

@@ -1,6 +1,5 @@
 import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { AqualuxDataProvider } from './context/AqualuxDataContext';
-import { AuthProvider, useAuth } from './context/AuthContext';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { AchievementsBar } from './components/AchievementsBar';
@@ -15,18 +14,12 @@ import { Footer } from './components/Footer';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 
 const WhatsAppModal = lazy(() => import('./components/WhatsAppModal').then(m => ({ default: m.WhatsAppModal })));
-const AdminLogin = lazy(() => import('./components/AdminLogin').then(m => ({ default: m.AdminLogin })));
-const AdminPage = lazy(() => import('./components/AdminPage').then(m => ({ default: m.AdminPage })));
 const LinkBioPage = lazy(() => import('./components/LinkBioPage').then(m => ({ default: m.LinkBioPage })));
 
 function AppContent() {
-  const { isAuthenticated } = useAuth();
-  const [route, setRoute] = useState<'landing' | 'admin' | 'links'>(() => {
+  const [route, setRoute] = useState<'landing' | 'links'>(() => {
     const path = window.location.pathname;
     const hash = window.location.hash;
-    if (path.includes('/admin') || hash === '#admin') {
-      return 'admin';
-    }
     if (path.includes('/links') || path.includes('/link') || path.includes('/bio') || hash === '#links' || hash === '#link' || hash === '#bio') {
       return 'links';
     }
@@ -40,16 +33,14 @@ function AppContent() {
     }
 
     const hash = window.location.hash;
-    if (!hash || (hash !== '#admin' && hash !== '#links' && hash !== '#link' && hash !== '#bio')) {
+    if (!hash || (hash !== '#links' && hash !== '#link' && hash !== '#bio')) {
       window.scrollTo(0, 0);
     }
 
     const handlePopState = () => {
       const path = window.location.pathname;
       const currentHash = window.location.hash;
-      if (path.includes('/admin') || currentHash === '#admin') {
-        setRoute('admin');
-      } else if (path.includes('/links') || path.includes('/link') || path.includes('/bio') || currentHash === '#links' || currentHash === '#link' || currentHash === '#bio') {
+      if (path.includes('/links') || path.includes('/link') || path.includes('/bio') || currentHash === '#links' || currentHash === '#link' || currentHash === '#bio') {
         setRoute('links');
       } else {
         setRoute('landing');
@@ -64,34 +55,16 @@ function AppContent() {
     };
   }, []);
 
-  const navigateToAdmin = () => {
-    window.history.pushState({}, '', 'admin');
-    setRoute('admin');
-    window.scrollTo(0, 0);
-  };
-
   const navigateToLanding = () => {
     window.history.pushState({}, '', './');
     setRoute('landing');
     window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
   };
 
-  if (route === 'admin') {
-    return (
-      <Suspense fallback={<div className="min-h-screen bg-slate-900 flex items-center justify-center text-white font-mono text-xs">Memuat Portal Admin...</div>}>
-        {!isAuthenticated ? (
-          <AdminLogin onBackToLanding={navigateToLanding} />
-        ) : (
-          <AdminPage onBackToLanding={navigateToLanding} />
-        )}
-      </Suspense>
-    );
-  }
-
   if (route === 'links') {
     return (
       <Suspense fallback={<div className="min-h-screen bg-white flex items-center justify-center text-blue-900 font-mono text-xs">Memuat...</div>}>
-        <LinkBioPage onBackToLanding={navigateToLanding} onOpenAdmin={navigateToAdmin} />
+        <LinkBioPage onBackToLanding={navigateToLanding} />
         <WhatsAppModal />
       </Suspense>
     );
@@ -99,7 +72,7 @@ function AppContent() {
 
   return (
     <div className="min-h-screen bg-white text-slate-900 font-sans selection:bg-blue-600 selection:text-white">
-      <Navbar onOpenAdmin={navigateToAdmin} />
+      <Navbar />
       <main>
         <Hero />
         <AchievementsBar />
@@ -111,7 +84,7 @@ function AppContent() {
         <FAQSection />
         <UrgencyBanner />
       </main>
-      <Footer onOpenAdmin={navigateToAdmin} />
+      <Footer />
       <Suspense fallback={null}>
         <WhatsAppModal />
       </Suspense>
@@ -123,12 +96,10 @@ export function App() {
   const isVercel = typeof window !== 'undefined' && !window.location.hostname.includes('localhost') && !window.location.hostname.includes('127.0.0.1');
 
   return (
-    <AuthProvider>
-      <AqualuxDataProvider>
-        <AppContent />
-        {isVercel && <SpeedInsights />}
-      </AqualuxDataProvider>
-    </AuthProvider>
+    <AqualuxDataProvider>
+      <AppContent />
+      {isVercel && <SpeedInsights />}
+    </AqualuxDataProvider>
   );
 }
 

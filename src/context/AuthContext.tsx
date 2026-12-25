@@ -4,11 +4,6 @@ import { hashPassword, safeEqual, generateSalt } from '../utils/password';
 const LOCAL_STORAGE_PASSWORD_KEY = 'aqualux_admin_password_v1';
 const LOCAL_STORAGE_SESSION_KEY = 'aqualux_admin_session_v1';
 
-// Base64-encoded default password — avoids plain text in the JS bundle.
-// This is obfuscation only (not encryption); it prevents casual text-search discovery.
-const _DP = atob('YXF1YWx1eDEyMw==');
-const DEFAULT_SALT = 'aqlx_default_salt_2026';
-
 // ─── Types ─────────────────────────────────────────────────────────────
 
 interface StoredCredential {
@@ -162,7 +157,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   /**
-   * Verify a password input against stored or default credentials.
+   * Verify a password input against the stored credential.
    * Returns the credential hash on success (needed for session token creation).
    */
   const verifyPassword = async (passwordInput: string): Promise<string | null> => {
@@ -201,16 +196,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return null;
     }
 
-    // 3. No stored credential — verify against default password
-    const defaultCred = await hashPassword(_DP, DEFAULT_SALT);
-    const inputCred = await hashPassword(passwordInput, DEFAULT_SALT);
-    if (safeEqual(inputCred.hash, defaultCred.hash)) {
-      // First-ever login: save with a fresh random salt
-      const fresh = await hashPassword(passwordInput);
-      writeCredential(fresh);
-      return fresh.hash;
-    }
-
+    // 3. No stored credential: there is no default password, so refuse
     return null;
   };
 
