@@ -1,14 +1,10 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Instagram, Globe, Phone, MapPin, ExternalLink, Settings } from 'lucide-react';
+import { Instagram, Globe, Phone, MapPin, ExternalLink } from 'lucide-react';
 import { useAqualuxData } from '../context/AqualuxDataContext';
 import { fadeUp, staggerContainer, viewportOnce } from '../utils/motion';
 
-interface FooterProps {
-  onOpenAdmin?: () => void;
-}
-
-export const Footer: React.FC<FooterProps> = ({ onOpenAdmin }) => {
+export const Footer: React.FC = () => {
   const { locations, adminContacts } = useAqualuxData();
 
   return (
@@ -74,18 +70,6 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdmin }) => {
               <li><a href="#testimoni" className="hover:text-blue-400 transition-colors">Testimoni Alumni</a></li>
               <li><a href="#faq" className="hover:text-blue-400 transition-colors">Pertanyaan Umum (FAQ)</a></li>
               <li><a href="#links" className="hover:text-blue-400 transition-colors flex items-center gap-1"><span className="text-cyan-400 font-bold">●</span> Link in Bio (/links)</a></li>
-              {onOpenAdmin && (
-                <li className="pt-2">
-                  <button
-                    type="button"
-                    onClick={onOpenAdmin}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-950 text-blue-300 border border-blue-800 hover:bg-blue-900 hover:text-white text-[11px] font-extrabold transition-all"
-                  >
-                    <Settings className="w-3.5 h-3.5" />
-                    <span>Portal Admin (/admin)</span>
-                  </button>
-                </li>
-              )}
             </ul>
           </motion.div>
 
@@ -148,15 +132,6 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdmin }) => {
         {/* Bottom Note */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-300 font-medium gap-4">
           <p>© {new Date().getFullYear()} AQUALUX Swimming Course. All rights reserved.</p>
-          {onOpenAdmin && (
-            <button
-              type="button"
-              onClick={onOpenAdmin}
-              className="text-slate-300 hover:text-blue-400 transition-colors underline"
-            >
-              Aqualux Admin Portal (/admin)
-            </button>
-          )}
         </div>
 
       </div>

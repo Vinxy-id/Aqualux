@@ -1,13 +1,6 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState } from 'react';
 import { LocationInfo, ClassType, SessionCount, LocationKey, GalleryItem } from '../types';
 import { LOCATIONS_DATA, COURSE_RATES, INITIAL_GALLERY_DATA } from '../data/aqualuxData';
-
-const LOCAL_STORAGE_LOCATIONS_KEY = 'aqualux_locations_data_v2';
-const LOCAL_STORAGE_RATES_KEY = 'aqualux_course_rates_v2';
-const LOCAL_STORAGE_CONTACTS_KEY = 'aqualux_admin_contacts_v1';
-const LOCAL_STORAGE_LINKBIO_PROFILE_KEY = 'aqualux_linkbio_profile_v1';
-const LOCAL_STORAGE_LINKBIO_ITEMS_KEY = 'aqualux_linkbio_items_v2';
-const LOCAL_STORAGE_GALLERY_KEY = 'aqualux_gallery_items_v3';
 
 export interface AdminContacts {
   faqihPhone: string;
@@ -111,105 +104,23 @@ const DEFAULT_LINKBIO_ITEMS: LinkBioItem[] = [
 const AqualuxDataContext = createContext<AqualuxDataContextType | undefined>(undefined);
 
 export const AqualuxDataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [locations, setLocations] = useState<Record<LocationKey, LocationInfo>>(() => {
-    const saved = localStorage.getItem(LOCAL_STORAGE_LOCATIONS_KEY);
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch {
-        return LOCATIONS_DATA;
-      }
-    }
-    return LOCATIONS_DATA;
-  });
+  // Always start from the content in the code. Nothing is saved in the browser,
+  // so every visitor sees new prices, pools and contacts after a deploy.
+  const [locations, setLocations] = useState<Record<LocationKey, LocationInfo>>(LOCATIONS_DATA);
 
-  const [courseRates, setCourseRates] = useState<Record<ClassType, Record<SessionCount, { price: number; perSession: number; discount?: string }>>>(() => {
-    const saved = localStorage.getItem(LOCAL_STORAGE_RATES_KEY);
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch {
-        return COURSE_RATES;
-      }
-    }
-    return COURSE_RATES;
-  });
+  const [courseRates, setCourseRates] = useState<Record<ClassType, Record<SessionCount, { price: number; perSession: number; discount?: string }>>>(COURSE_RATES);
 
-  const [adminContacts, setAdminContacts] = useState<AdminContacts>(() => {
-    const saved = localStorage.getItem(LOCAL_STORAGE_CONTACTS_KEY);
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch {
-        return DEFAULT_CONTACTS;
-      }
-    }
-    return DEFAULT_CONTACTS;
-  });
+  const [adminContacts, setAdminContacts] = useState<AdminContacts>(DEFAULT_CONTACTS);
 
-  const [linkBioProfile, setLinkBioProfile] = useState<LinkBioProfile>(() => {
-    const saved = localStorage.getItem(LOCAL_STORAGE_LINKBIO_PROFILE_KEY);
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch {
-        return DEFAULT_LINKBIO_PROFILE;
-      }
-    }
-    return DEFAULT_LINKBIO_PROFILE;
-  });
+  const [linkBioProfile, setLinkBioProfile] = useState<LinkBioProfile>(DEFAULT_LINKBIO_PROFILE);
 
-  const [linkBioItems, setLinkBioItems] = useState<LinkBioItem[]>(() => {
-    const saved = localStorage.getItem(LOCAL_STORAGE_LINKBIO_ITEMS_KEY);
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch {
-        return DEFAULT_LINKBIO_ITEMS;
-      }
-    }
-    return DEFAULT_LINKBIO_ITEMS;
-  });
+  const [linkBioItems, setLinkBioItems] = useState<LinkBioItem[]>(DEFAULT_LINKBIO_ITEMS);
 
-  const [galleryItems, setGalleryItems] = useState<GalleryItem[]>(() => {
-    const saved = localStorage.getItem(LOCAL_STORAGE_GALLERY_KEY);
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch {
-        return INITIAL_GALLERY_DATA;
-      }
-    }
-    return INITIAL_GALLERY_DATA;
-  });
+  const [galleryItems, setGalleryItems] = useState<GalleryItem[]>(INITIAL_GALLERY_DATA);
 
   const [isAdminOpen, setIsAdminOpen] = useState(false);
   const [isWaModalOpen, setIsWaModalOpen] = useState(false);
   const [waModalMessage, setWaModalMessage] = useState('');
-
-  useEffect(() => {
-    localStorage.setItem(LOCAL_STORAGE_LOCATIONS_KEY, JSON.stringify(locations));
-  }, [locations]);
-
-  useEffect(() => {
-    localStorage.setItem(LOCAL_STORAGE_RATES_KEY, JSON.stringify(courseRates));
-  }, [courseRates]);
-
-  useEffect(() => {
-    localStorage.setItem(LOCAL_STORAGE_CONTACTS_KEY, JSON.stringify(adminContacts));
-  }, [adminContacts]);
-
-  useEffect(() => {
-    localStorage.setItem(LOCAL_STORAGE_LINKBIO_PROFILE_KEY, JSON.stringify(linkBioProfile));
-  }, [linkBioProfile]);
-
-  useEffect(() => {
-    localStorage.setItem(LOCAL_STORAGE_LINKBIO_ITEMS_KEY, JSON.stringify(linkBioItems));
-  }, [linkBioItems]);
-
-  useEffect(() => {
-    localStorage.setItem(LOCAL_STORAGE_GALLERY_KEY, JSON.stringify(galleryItems));
-  }, [galleryItems]);
 
   const openWaModal = (message?: string) => {
     setWaModalMessage(message || '');
@@ -294,12 +205,6 @@ export const AqualuxDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
     setLinkBioProfile(DEFAULT_LINKBIO_PROFILE);
     setLinkBioItems(DEFAULT_LINKBIO_ITEMS);
     setGalleryItems(INITIAL_GALLERY_DATA);
-    localStorage.removeItem(LOCAL_STORAGE_LOCATIONS_KEY);
-    localStorage.removeItem(LOCAL_STORAGE_RATES_KEY);
-    localStorage.removeItem(LOCAL_STORAGE_CONTACTS_KEY);
-    localStorage.removeItem(LOCAL_STORAGE_LINKBIO_PROFILE_KEY);
-    localStorage.removeItem(LOCAL_STORAGE_LINKBIO_ITEMS_KEY);
-    localStorage.removeItem(LOCAL_STORAGE_GALLERY_KEY);
   };
 
   return (
